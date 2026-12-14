@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archives d’Hallownest : catalogue de mods Hollow Knight</title>
+  <meta name="description" content="Catalogue de mods pour Hollow Knight : gameplay, skins, boss et défis, utilitaires et randomizers.">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%2338bdf8'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#mods">Aller aux mods</a>
+
+  <!-- ===== En-tête ===== -->
+  <header class="hero">
+    <canvas id="motes" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <h1>Archives d’Hallownest</h1>
+      <div class="ornament" aria-hidden="true"><span></span></div>
+      <p class="lead">Un catalogue de mods pour Hollow Knight. Cherche un mod, lis ses prérequis, puis télécharge-le chez son créateur.</p>
+
+      <div class="toolbar">
+        <form class="search" role="search" id="search-form">
+          <label class="sr-only" for="search">Rechercher un mod ou un créateur</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input id="search" type="search" placeholder="Rechercher un mod ou un créateur" autocomplete="off">
+        </form>
+        <button class="btn btn-ghost" type="button" id="open-guide">Guide d’installation</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Catalogue ===== -->
+  <main id="mods">
+    <div class="filters" id="filters" role="group" aria-label="Filtrer par catégorie"></div>
+    <p class="result-count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+
+    <div class="empty" id="empty" hidden>
+      <h2>Aucun mod trouvé</h2>
+      <p>Aucun mod ne correspond à ta recherche. Vérifie l’orthographe ou retire le filtre de catégorie.</p>
+      <button class="btn btn-ghost" type="button" id="reset">Réinitialiser la recherche</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Projet de fans, sans lien avec Team Cherry. Chaque mod appartient à son créateur : télécharge-le toujours depuis sa page officielle.</p>
+  </footer>
+
+  <!-- ===== Fenêtre : détails d’un mod (remplie par le script) ===== -->
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <button class="modal-close" type="button" data-close aria-label="Fermer">&times;</button>
+    <div id="detail-content"></div>
+  </dialog>
+
+  <!-- ===== Fenêtre : guide d’installation ===== -->
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <button class="modal-close" type="button" data-close aria-label="Fermer">&times;</button>
+    <div class="modal-body">
+      <h2 id="guide-title">Guide d’installation</h2>
+      <p>Il existe trois façons d’installer un mod. La première est la plus simple et convient à presque tout le monde.</p>
+
+      <h3>Avec Lumafly (recommandé)</h3>
+      <ol>
+        <li>Télécharge <a href="https://github.com/TheMulhima/Lumafly" target="_blank" rel="noopener noreferrer">Lumafly</a> depuis sa page GitHub, puis lance-le.</li>
+        <li>Lumafly repère en général ton dossier Hollow Knight. Sinon, indique-le-lui toi-même.</li>
+        <li>Dans la liste des mods, clique sur l’installation du mod voulu. Les dépendances et l’API de modding sont ajoutées automatiquement.</li>
+        <li>Lance le jeu : une section « Mods » apparaît dans les options.</li>
+      </ol>
+
+      <h3>Avec Scarab</h3>
+      <p>
+        <a href="https://github.com/fifty-six/Scarab" target="_blank" rel="noopener noreferrer">Scarab</a>
+        fonctionne de la même manière : liste de mods, installation en un clic et gestion des dépendances. Choisis l’un ou l’autre, mais évite de les utiliser en même temps sur la même installation.
+      </p>
+
+      <h3>Installation manuelle</h3>
+      <ol>
+        <li>Dans Steam, fais un clic droit sur Hollow Knight, puis <em>Gérer</em> et <em>Parcourir les fichiers locaux</em>.</li>
+        <li>Ouvre le dossier <code>hollow_knight_Data/Managed</code> et copie le fichier <code>Assembly-CSharp.dll</code> dans un endroit sûr : c’est ta sauvegarde du jeu d’origine.</li>
+        <li>Télécharge l’<a href="https://github.com/hk-modding/api" target="_blank" rel="noopener noreferrer">API de modding</a> et extrais son contenu dans le dossier <code>Managed</code>, en acceptant de remplacer les fichiers.</li>
+        <li>Crée un dossier <code>Mods</code> dans <code>Managed</code> s’il n’existe pas, puis place chaque mod dans son propre sous-dossier, par exemple <code>Mods/NomDuMod</code>.</li>
+        <li>N’oublie pas les dépendances indiquées dans la fenêtre « Détails » du mod.</li>
+        <li>Lance le jeu : le menu principal affiche la version de l’API et les options contiennent une section « Mods ».</li>
+      </ol>
+
+      <p class="modal-note">Fais une sauvegarde de ton dossier de sauvegardes avant d’essayer de nouveaux mods. Après une mise à jour du jeu, les mods peuvent ne plus fonctionner jusqu’à leur propre mise à jour.</p>
+    </div>
+  </dialog>
+
+  <!-- Les mods sont dans mods.js : c’est le seul fichier à modifier pour ajouter un mod. -->
+  <script src="mods.js"></script>
+
+  <script>
+    /* ======================================================================
+       Logique du site. Tu n’as normalement rien à changer ici.
+       ====================================================================== */
+
+    /* ---------- Outils ---------- */
+
+    // Crée un élément HTML sans jamais interpréter de HTML venant de mods.js.
+    function h(tag, props = {}, ...kids) {
+      const node = document.createElement(tag);
+      for (const [key, value] of Object.entries(props)) {
+        if (value == null || value === false) continue;
+        if (key === "class") node.className = value;
+        else if (key === "text") node.textContent = value;
+        else node.setAttribute(key, value === true ? "" : value);
+      }
+      node.append(...kids.flat().filter(Boolean));
+      return node;
+    }
+
+    // Minuscules et sans accents, pour que « hornet » trouve « Hörnet ».
+    const normalize = (s) =>
+      String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    // Visuel de remplacement : l’initiale du mod sur un fond teinté d’après son nom.
+    function makeFallback(mod) {
+      let hash = 0;
+      for (const ch of mod.name) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+      const hue = 195 + (hash % 45);
+      const node = h("div", { class: "fallback", "aria-hidden": "true", text: mod.name.charAt(0).toUpperCase() });
+      node.style.setProperty("--h", hue);
+      return node;
+    }
+
+    // Image du mod, ou visuel de remplacement si l’URL est vide ou cassée.
+    function makeImage(mod) {
+      if (!mod.image) return makeFallback(mod);
+      const img = h("img", {
+        src: mod.image,
+        alt: "Aperçu du mod " + mod.name,
+        loading: "lazy",
+        referrerpolicy: "no-referrer"
+      });
+      img.addEventListener("error", () => img.replaceWith(makeFallback(mod)));
+      return img;
+    }
+
+    /* ---------- Éléments de la page ---------- */
+
+    const grid = document.getElementById("grid");
+    const filtersBox = document.getElementById("filters");
+    const countBox = document.getElementById("count");
+    const emptyBox = document.getElementById("empty");
+    const searchInput = document.getElementById("search");
+    const detailDialog = document.getElementById("detail-dialog");
+    const detailContent = document.getElementById("detail-content");
+    const guideDialog = document.getElementById("guide-dialog");
+
+    const state = { query: "", category: "Tous" };
+
+    /* ---------- Cartes ---------- */
+
+    function buildCard(mod) {
+      const thumb = h("div", { class: "thumb" }, makeImage(mod), h("span", { class: "badge", text: mod.category }));
+
+      const detailsBtn = h("button", { class: "btn btn-ghost", type: "button", text: "Détails" });
+      detailsBtn.setAttribute("aria-label", "Détails du mod " + mod.name);
+      detailsBtn.addEventListener("click", () => openDetails(mod));
+
+      const actions = h("div", { class: "card-actions" }, detailsBtn);
+      if (mod.nexusUrl) {
+        actions.append(h("a", {
+          class: "btn btn-vie",
+          href: mod.nexusUrl,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          text: "Voir sur Nexus Mods",
+          "aria-label": "Voir " + mod.name + " sur Nexus Mods (nouvel onglet)"
+        }));
+      }
+
+      return h("article", { class: "card" },
+        thumb,
+        h("div", { class: "card-body" },
+          h("h3", { text: mod.name }),
+          h("p", { class: "creator" }, "par ", h("strong", { text: mod.creator })),
+          h("p", { class: "summary", text: mod.description })
+        ),
+        actions
+      );
+    }
+
+    /* ---------- Fenêtre de détails ---------- */
+
+    function openDetails(mod) {
+      const reqs = Array.isArray(mod.requirements) ? mod.requirements : [];
+      const body = h("div", { class: "modal-body" },
+        h("h2", { id: "detail-title", text: mod.name }),
+        h("div", { class: "modal-meta" },
+          h("span", { class: "badge", text: mod.category }),
+          h("span", {}, "par ", h("strong", { text: mod.creator }))
+        ),
+        h("p", { text: mod.details || mod.description }),
+        h("h3", { text: "Prérequis" }),
+        reqs.length
+          ? h("ul", {}, reqs.map((r) => h("li", { text: r })))
+          : h("p", { text: "Aucun prérequis connu." })
+      );
+
+      if (mod.nexusUrl) {
+        body.append(h("div", { class: "modal-actions" },
+          h("a", { class: "btn btn-vie", href: mod.nexusUrl, target: "_blank", rel: "noopener noreferrer", text: "Voir sur Nexus Mods" })
+        ));
+      }
+
+      const media = h("div", { class: "modal-media" }, makeImage(mod));
+      detailContent.replaceChildren(media, body);
+      detailDialog.showModal();
+      detailDialog.scrollTop = 0;
+    }
+
+    /* ---------- Filtrage et affichage ---------- */
+
+    function matches(mod) {
+      if (state.category !== "Tous" && mod.category !== state.category) return false;
+      const q = normalize(state.query.trim());
+      if (!q) return true;
+      return normalize(mod.name).includes(q) || normalize(mod.creator).includes(q);
+    }
+
+    function render() {
+      const visible = MODS.filter(matches);
+      grid.replaceChildren(...visible.map(buildCard));
+      emptyBox.hidden = visible.length > 0;
+      countBox.textContent = visible.length === 0
+        ? "Aucun mod à afficher"
+        : visible.length + (visible.length > 1 ? " mods affichés" : " mod affiché");
+    }
+
+    function buildFilters() {
+      ["Tous", ...CATEGORIES].forEach((name) => {
+        const btn = h("button", { class: "filter", type: "button", "aria-pressed": name === state.category ? "true" : "false", text: name });
+        btn.addEventListener("click", () => {
+          state.category = name;
+          filtersBox.querySelectorAll(".filter").forEach((b) =>
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+          render();
+        });
+        filtersBox.append(btn);
+      });
+    }
+
+    function resetAll() {
+      state.query = "";
+      state.category = "Tous";
+      searchInput.value = "";
+      filtersBox.querySelectorAll(".filter").forEach((b) =>
+        b.setAttribute("aria-pressed", b.textContent === "Tous" ? "true" : "false"));
+      render();
+    }
+
+    /* ---------- Événements ---------- */
+
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      render();
+    });
+    document.getElementById("search-form").addEventListener("submit", (e) => e.preventDefault());
+    document.getElementById("reset").addEventListener("click", resetAll);
+    document.getElementById("open-guide").addEventListener("click", () => {
+      guideDialog.showModal();
+      guideDialog.scrollTop = 0;
+    });
+
+    // Fermeture : bouton ×, clic sur le fond sombre (Échap est géré par le navigateur).
+    [detailDialog, guideDialog].forEach((dialog) => {
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+      });
+    });
+
+    /* ---------- Démarrage ---------- */
+
+    if (typeof MODS === "undefined" || typeof CATEGORIES === "undefined") {
+      document.getElementById("empty").hidden = false;
+      emptyBox.querySelector("h2").textContent = "Le catalogue est introuvable";
+      emptyBox.querySelector("p").textContent = "Le fichier mods.js n’a pas pu être chargé. Vérifie qu’il se trouve dans le même dossier que index.html.";
+      document.getElementById("reset").hidden = true;
+    } else {
+      buildFilters();
+      render();
+    }
+
+    /* ---------- Particules d’Âme dans l’en-tête ---------- */
+
+    (function motes() {
+      const canvas = document.getElementById("motes");
+      const ctx = canvas.getContext("2d");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let w = 0, h_ = 0, dpr = 1, particles = [], running = false, raf = 0;
+
+      function spawn(anywhere) {
+        return {
+          x: Math.random() * w,
+          y: anywhere ? Math.random() * h_ : h_ + 10,
+          r: Math.random() * 1.5 + 0.5,
+          vy: Math.random() * 0.25 + 0.08,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.01 + 0.003,
+          alpha: Math.random() * 0.5 + 0.2,
+          rgb: Math.random() < 0.45 ? "56,189,248" : "255,255,255"
+        };
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = rect.width;
+        h_ = rect.height;
+        canvas.width = w * dpr;
+        canvas.height = h_ * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        particles = Array.from({ length: Math.round(Math.min(60, w / 22)) }, () => spawn(true));
+        draw();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h_);
+        for (const p of particles) {
+          const x = p.x + Math.sin(p.phase) * 14;
+          const a = p.alpha * Math.min(1, p.y / (h_ * 0.4));
+          ctx.fillStyle = "rgba(" + p.rgb + "," + (a * 0.18) + ")";
+          ctx.beginPath(); ctx.arc(x, p.y, p.r * 4, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = "rgba(" + p.rgb + "," + a + ")";
+          ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 6.2832); ctx.fill();
+        }
+      }
+
+      function step() {
+        for (const p of particles) {
+          p.y -= p.vy;
+          p.phase += p.speed;
+          if (p.y < -10) Object.assign(p, spawn(false));
+        }
+        draw();
+        raf = requestAnimationFrame(step);
+      }
+
+      function start() { if (!running && !reduceMotion) { running = true; raf = requestAnimationFrame(step); } }
+      function stop() { running = false; cancelAnimationFrame(raf); }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Anime seulement quand l’en-tête est visible.
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop())).observe(canvas);
+      } else {
+        start();
+      }
+    })();
+  </script>
+</body>
+</html>
